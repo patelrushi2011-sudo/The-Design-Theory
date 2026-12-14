@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Design Theory — Brand, Product &amp; Web Identity</title>
+  <meta name="claude:search" content="The Design Theory is an editorial-style website for a brand and product identity atelier. Large serif headlines, a framed hero, three services (brand logo, product logos, website graphics), a filterable selected-work grid and a process section. Similar to a boutique branding studio portfolio.">
+  <meta name="description" content="The Design Theory — a graphic design atelier for brand marks, product identities, and website graphics.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="logo" href="#top"><span class="box">T</span><span class="mono">The Design Theory</span></a>
+      <nav class="mono">
+        <a href="#practice">Services</a>
+        <a href="#work">Selected work</a>
+        <a href="#process">Process</a>
+        <a href="#contact">Studio</a>
+        <button class="tg" id="tg" type="button" aria-label="Switch light and dark theme">◐</button>
+      </nav>
+      <a class="btn mono" href="#contact">Request quote <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <div>
+        <div class="mono mute-text">Est. 2022 — Brand &amp; product identity atelier</div>
+        <h1>Where commerce meets the <em>indelible</em> work of art.</h1>
+        <p>We translate the essential truth of a business into marks, systems, and visual worlds that people remember — from the shelf to the screen.</p>
+        <div class="acts">
+          <a class="btn red mono" href="#contact">Start a conversation <span aria-hidden="true">↗</span></a>
+          <a class="ln mono" href="#work">Explore archive <span aria-hidden="true">↘</span></a>
+        </div>
+        <div class="trust">
+          <span class="mono mute-text">Trusted by</span>
+          <i>Founders</i><b></b><i>Retailers</i><b></b><i>Product teams</i>
+        </div>
+      </div>
+
+      <figure class="frame">
+        <div class="badge">Made to become memory</div>
+        <div class="photo" role="img" aria-label="Editorial composition of a navy book and a white design book">
+          <div class="p1">THE<br>PERFECT<br>CANVAS</div>
+          <div class="p2">DESI</div>
+          <div class="cap">
+            <div><span class="mono">Archive no. 014</span><i>A considered mark.</i></div>
+            <span class="box">T</span>
+          </div>
+        </div>
+        <span class="sub mono">Identity / Object / Interface</span>
+        <div class="stat"><b>98<small>%</small></b><span class="mono">Clients who return</span></div>
+      </figure>
+    </section>
+  </main>
+
+  <section class="prac" id="practice">
+    <div class="wrap g">
+      <div>
+        <span class="mono kicker">01 / The practice</span>
+        <h2>Three ways to make an entrance.</h2>
+        <p class="lead">One visual language, tailored to the moment your business meets the world.</p>
+      </div>
+      <div>
+        <div class="row">
+          <span class="n mono">01</span>
+          <div>
+            <h3>Brand Logo</h3>
+            <i>The singularity of a company trademark.</i>
+          </div>
+          <p>Deciding on your brand’s logo embodies how you do business. We distill organizational philosophy, vision, and market positioning into one singular, meaningful work of art that endures across decades.</p>
+          <ul>
+            <li>Core mark exploration</li>
+            <li>Optical size variations</li>
+            <li>Monogram &amp; wordmark system</li>
+          </ul>
+        </div>
+        <div class="row">
+          <span class="n mono">02</span>
+          <div>
+            <h3>Product Logos</h3>
+            <i>Distinct retail identities under one parent umbrella.</i>
+          </div>
+          <p>When you enter retail with varied product lines, each demands its own emotional frequency while honoring the parent brand. We build dedicated product logos that know how to hold their own on a crowded shelf.</p>
+          <ul>
+            <li>Sub-brand identity matrix</li>
+            <li>Packaging &amp; substrate optimization</li>
+            <li>Shelf-impact visual audits</li>
+          </ul>
+        </div>
+        <div class="row">
+          <span class="n mono">03</span>
+          <div>
+            <h3>Website Graphics</h3>
+            <i>The interactive open door to commercial success.</i>
+          </div>
+          <p>An interactive digital presence requires more than plain text to tell a story. We engineer custom visual systems, editorial banners, and UI iconography that invite visitors to linger, discover, and transact.</p>
+          <ul>
+            <li>Hero editorials</li>
+            <li>Custom SVG iconography</li>
+            <li>Responsive art direction</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="work" id="work">
+    <div class="wrap">
+      <span class="mono kicker">02 / Selected work</span>
+      <div class="wh">
+        <h2>Proof, in several forms.</h2>
+        <p class="work-sub">Choose a discipline to open its dedicated portfolio page.</p>
+      </div>
+
+      <div class="cat-grid" id="category-cards">
+        <a class="cat-card" href="/brand-logo-design" data-page-link>
+          <div class="cat-preview cat-preview--brand">
+            <img src="./images/chanel.webp" alt="Brand Logo Design portfolio preview" loading="lazy">
+          </div>
+          <div class="cat-body">
+            <div class="cat-top mono">
+              <span class="kicker">01 / Category</span>
+              <span>8 Works</span>
+            </div>
+            <h3>Brand Logo Design</h3>
+            <p>Enduring company trademarks, monogram systems, and bespoke brand identities built for lasting recognition.</p>
+            <span class="cat-cta mono">Open Brand Logos <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <a class="cat-card" href="/product-logo-design" data-page-link>
+          <div class="cat-preview cat-preview--product">
+            <img src="./images/cool-coco.jpg" alt="Product Logo Design portfolio preview" loading="lazy">
+          </div>
+          <div class="cat-body">
+            <div class="cat-top mono">
+              <span class="kicker">02 / Category</span>
+              <span>4 Works</span>
+            </div>
+            <h3>Product Logo Design</h3>
+            <p>Distinct retail product identities, packaging marks, and shelf-impact emblems under one parent umbrella.</p>
+            <span class="cat-cta mono">Open Product Logos <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <a class="cat-card" href="/web-graphics-design" data-page-link>
+          <div class="cat-preview cat-preview--web">
+            <img src="./images/web-example-graphics.jpg" alt="Web Graphics Design portfolio preview" loading="lazy">
+          </div>
+          <div class="cat-body">
+            <div class="cat-top mono">
+              <span class="kicker">03 / Category</span>
+              <span>4 Works</span>
+            </div>
+            <h3>Web Graphics Design</h3>
+            <p>Interactive web visuals, editorial hero banners, UI graphics systems, and campaign concepts.</p>
+            <span class="cat-cta mono">Open Web Graphics <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap process-section" id="process">
+    <span class="mono kicker">03 / Process</span>
+    <div class="proc">
+      <div>
+        <span class="mono kicker">01</span>
+        <h3>Listen</h3>
+        <p>We learn what you make, who it is for and where the mark will live.</p>
+      </div>
+      <div>
+        <span class="mono kicker">02</span>
+        <h3>Sketch</h3>
+        <p>Three directions in black and white before any color is chosen.</p>
+      </div>
+      <div>
+        <span class="mono kicker">03</span>
+        <h3>Refine</h3>
+        <p>The chosen mark is built on a grid and tested at every size.</p>
+      </div>
+      <div>
+        <span class="mono kicker">04</span>
+        <h3>Hand over</h3>
+        <p>Files, color and type rules, and a one-page guide.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="wrap">
+      <div class="fc">
+        <h2>Have a brand that deserves to be <em>remembered?</em></h2>
+        <div>
+          <p class="fc-copy">Tell us what you are building and where the mark needs to live. We reply with a short plan and a price.</p>
+          <form class="qf" id="qf" novalidate data-mode="live">
+            <div class="two">
+              <label>
+                <span class="mono">Name</span>
+                <input name="name" autocomplete="name" required>
+                <span class="err" data-for="name"></span>
+              </label>
+              <label>
+                <span class="mono">Email</span>
+                <input name="email" type="email" autocomplete="email" required>
+                <span class="err" data-for="email"></span>
+              </label>
+            </div>
+            <div class="two">
+              <label>
+                <span class="mono">Company (optional)</span>
+                <input name="company" autocomplete="organization">
+              </label>
+              <label>
+                <span class="mono">Service</span>
+                <select name="service" required>
+                  <option value="">Choose one…</option>
+                  <option value="brand-logo">Brand logo</option>
+                  <option value="product-logos">Product logos</option>
+                  <option value="website-graphics">Website graphics</option>
+                  <option value="not-sure">Not sure yet</option>
+                </select>
+                <span class="err" data-for="service"></span>
+              </label>
+            </div>
+            <label>
+              <span class="mono">Budget (optional)</span>
+              <select name="budget">
+                <option value="">Prefer not to say</option>
+                <option>Under $2k</option>
+                <option>$2k – $5k</option>
+                <option>$5k – $15k</option>
+                <option>$15k+</option>
+              </select>
+            </label>
+            <label>
+              <span class="mono">Your project</span>
+              <textarea name="message" required></textarea>
+              <span class="err" data-for="message"></span>
+            </label>
+            <div class="hp" aria-hidden="true">
+              <label>Website<input name="website" tabindex="-1" autocomplete="off"></label>
+            </div>
+            <button class="btn red mono" type="submit">Send request <span aria-hidden="true">↗</span></button>
+            <div id="qmsg" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+      <div class="fine mono">
+        <span>© The Design Theory</span>
+        <span>Brand · Product · Web identity</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
