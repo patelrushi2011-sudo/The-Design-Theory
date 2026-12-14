@@ -5,13 +5,15 @@
   "description": "Backend for The Design Theory site: quote requests API + admin inbox",
   "main": "server.js",
   "scripts": {
-    "start": "node --no-warnings server.js"
+    "start": "node --no-warnings server.js",
+    "vercel-build": "node scripts/prepare-public.js"
   },
   "engines": {
     "node": ">=22.13"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
+    "@vercel/functions": "4.0.0",
     "express": "^4.21.2"
   },
   "devDependencies": {

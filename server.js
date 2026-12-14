@@ -4,7 +4,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const express = require('express');
 const { createClient } = require('@supabase/supabase-js');
-const { DatabaseSync } = require('node:sqlite');
+const { metric } = require('@vercel/functions');
 
 const envPath = path.join(__dirname, '.env');
 if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
@@ -24,7 +24,7 @@ if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data', 'lab.db');
+const DB_PATH = process.env.DB_PATH || (process.env.VERCEL ? path.join('/tmp', 'lab.db') : path.join(__dirname, 'data', 'lab.db'));
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim();
 const SUPABASE_KEY = (
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
@@ -41,6 +41,7 @@ if (useSupabase) {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 } else {
+  const { DatabaseSync } = require('node:sqlite');
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   db = new DatabaseSync(DB_PATH);
   db.exec(`
@@ -91,9 +92,16 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // ---- Public: submit a quote request ----
 app.post('/api/quotes', rateLimit, async (req, res, next) => {
+  const startedAt = performance.now();
+  const storage = useSupabase ? 'supabase' : 'sqlite';
+  let outcome = 'error';
+
   try {
     const b = req.body || {};
-    if (b.website) return res.status(201).json({ ok: true }); // honeypot: silently drop bots
+    if (b.website) {
+      outcome = 'honeypot';
+      return res.status(201).json({ ok: true }); // honeypot: silently drop bots
+    }
 
     const data = {
       name: clean(b.name, 120),
@@ -108,7 +116,10 @@ app.post('/api/quotes', rateLimit, async (req, res, next) => {
     if (!EMAIL.test(data.email)) errors.email = 'Please enter a valid email.';
     if (!SERVICES.includes(data.service)) errors.service = 'Please choose a service.';
     if (data.message.length < 10) errors.message = 'Tell us a little more (10+ characters).';
-    if (Object.keys(errors).length) return res.status(422).json({ error: 'Please fix the highlighted fields.', errors });
+    if (Object.keys(errors).length) {
+      outcome = 'validation_error';
+      return res.status(422).json({ error: 'Please fix the highlighted fields.', errors });
+    }
 
     if (useSupabase) {
       const { data: inserted, error } = await supabase
@@ -117,15 +128,20 @@ app.post('/api/quotes', rateLimit, async (req, res, next) => {
         .select('id')
         .single();
       if (error) return next(error);
+      outcome = 'success';
       return res.status(201).json({ ok: true, id: Number(inserted.id) });
     }
 
     const info = db.prepare(
       'INSERT INTO quotes (name,email,company,service,budget,message,ip) VALUES (?,?,?,?,?,?,?)'
     ).run(data.name, data.email, data.company, data.service, data.budget, data.message, req.ip);
+    outcome = 'success';
     res.status(201).json({ ok: true, id: Number(info.lastInsertRowid) });
   } catch (err) {
     next(err);
+  } finally {
+    metric('quotes.submitted', 1, { outcome, storage });
+    metric('quotes.duration_ms', performance.now() - startedAt, { outcome, storage });
   }
 });
 
@@ -212,18 +228,19 @@ app.get('/api/health', (req, res) => res.json({ ok: true, storage: useSupabase ?
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // ---- Explicit frontend static routes (avoids exposing server.js / .env / lab.db) ----
+// Using static path literals ensures file tracers include all assets in Vercel Function bundles.
 const FRONTEND_FILES = {
-  '/': 'product-logo-lab-editorial.html',
-  '/index.html': 'product-logo-lab-editorial.html',
-  '/product-logo-lab-editorial.html': 'product-logo-lab-editorial.html',
-  '/brand-logo-design': 'brand-logo-design.html',
-  '/brand-logo-design.html': 'brand-logo-design.html',
-  '/product-logo-design': 'product-logo-design.html',
-  '/product-logo-design.html': 'product-logo-design.html',
-  '/web-graphics-design': 'web-graphics-design.html',
-  '/web-graphics-design.html': 'web-graphics-design.html',
-  '/style.css': 'style.css',
-  '/script.js': 'script.js',
+  '/': path.join(__dirname, 'product-logo-lab-editorial.html'),
+  '/index.html': path.join(__dirname, 'product-logo-lab-editorial.html'),
+  '/product-logo-lab-editorial.html': path.join(__dirname, 'product-logo-lab-editorial.html'),
+  '/brand-logo-design': path.join(__dirname, 'brand-logo-design.html'),
+  '/brand-logo-design.html': path.join(__dirname, 'brand-logo-design.html'),
+  '/product-logo-design': path.join(__dirname, 'product-logo-design.html'),
+  '/product-logo-design.html': path.join(__dirname, 'product-logo-design.html'),
+  '/web-graphics-design': path.join(__dirname, 'web-graphics-design.html'),
+  '/web-graphics-design.html': path.join(__dirname, 'web-graphics-design.html'),
+  '/style.css': path.join(__dirname, 'style.css'),
+  '/script.js': path.join(__dirname, 'script.js'),
 };
 
 express.static.mime.define({ 'image/avif': ['avif'] });
@@ -232,7 +249,8 @@ const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
 app.get(['/images', '/images/'], (req, res) => {
-  const imagesDir = path.join(__dirname, 'images');
+  const candidates = [path.join(__dirname, 'images'), path.join(__dirname, 'public', 'images')];
+  const imagesDir = candidates.find((dir) => fs.existsSync(dir)) || candidates[0];
   const files = fs.existsSync(imagesDir)
     ? fs.readdirSync(imagesDir).filter((f) => /\.(png|jpe?g|webp|avif|svg|gif)$/i.test(f)).sort()
     : [];
@@ -260,9 +278,9 @@ app.get('/favicon.svg', (req, res) => {
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 app.get(Object.keys(FRONTEND_FILES), (req, res) => {
-  const fileName = FRONTEND_FILES[req.path];
+  const filePath = FRONTEND_FILES[req.path];
   res.set('Cache-Control', 'no-store');
-  res.sendFile(path.join(__dirname, fileName));
+  res.sendFile(filePath);
 });
 
 app.use((err, req, res, next) => {
@@ -270,6 +288,10 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: err.status === 400 ? 'Bad request' : 'Server error' });
 });
 
-app.listen(PORT, () =>
-  console.log(`The Design Theory running on http://localhost:${PORT} (storage: ${useSupabase ? 'supabase' : 'sqlite'})`)
-);
+if (require.main === module) {
+  app.listen(PORT, () =>
+    console.log(`The Design Theory running on http://localhost:${PORT} (storage: ${useSupabase ? 'supabase' : 'sqlite'})`)
+  );
+}
+
+module.exports = app;

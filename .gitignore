@@ -5,3 +5,5 @@ data/
 *.sqlite
 .DS_Store
 Thumbs.db
+public/
+.vercel
